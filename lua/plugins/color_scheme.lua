@@ -1,24 +1,31 @@
 return {
   {
-    "Shatur/neovim-ayu",
+    "catppuccin/nvim",
+    name = "catppuccin",
     priority = 1000,
     config = function()
-      require("ayu").setup({
-        mirage = false, -- dark variant
+      require("catppuccin").setup({
+        -- `colorscheme catppuccin` (no flavour suffix) resolves the flavour
+        -- from `vim.o.background`, which is what the OS follower below drives.
+        background = { light = "latte", dark = "mocha" },
         -- Transparent editor background. Floats (completion, pickers, hover)
-        -- intentionally keep ayu's background so they stay readable.
-        overrides = {
-          Normal = { bg = "None" },
-          NormalNC = { bg = "None" },
-          SignColumn = { bg = "None" },
-          EndOfBuffer = { bg = "None" },
-          Folded = { bg = "None" },
+        -- intentionally keep catppuccin's background so they stay readable,
+        -- so we do this by hand instead of `transparent_background = true`.
+        custom_highlights = {
+          Normal = { bg = "NONE" },
+          NormalNC = { bg = "NONE" },
+          SignColumn = { bg = "NONE" },
+          EndOfBuffer = { bg = "NONE" },
+          Folded = { bg = "NONE" },
         },
+        -- `auto_integrations` is on by default: it detects the installed
+        -- plugins (blink.cmp, snacks, gitsigns, navic, trouble, mason) and
+        -- enables their highlight groups, so there is no list to keep here.
       })
 
-      -- Follow the macOS system appearance. `colorscheme ayu` (no suffix) picks
-      -- its palette from `vim.o.background`, so we just keep that in sync with
-      -- the OS and reload. lualine (`theme = "auto"`) follows via ColorScheme.
+      -- Follow the macOS system appearance: keep `vim.o.background` in sync
+      -- with the OS and reload. lualine (`theme = "auto"`) follows via
+      -- ColorScheme.
       local current
 
       local function apply(bg)
@@ -27,7 +34,7 @@ return {
         end
         current = bg
         vim.o.background = bg
-        vim.cmd("colorscheme ayu")
+        vim.cmd("colorscheme catppuccin")
       end
 
       -- `AppleInterfaceStyle` is "Dark" in dark mode and absent in light mode.
