@@ -46,9 +46,22 @@ M.map_lsp_keybinds = function(buffer_number)
     Snacks.picker.lsp_references()
   end, { desc = "LSP: [G]oto [R]eferences", buffer = buffer_number })
 
+  -- `textDocument/implementation` only has a real answer for interfaces /
+  -- abstract members. On a concrete symbol, servers (ts_ls, lua_ls, ...) answer
+  -- with the symbol itself, which the picker drops because `lsp_implementations`
+  -- defaults to `include_current = false` -- hence "No results found for
+  -- `lsp_implementations`". Fall back to the definition so `gi` always lands
+  -- somewhere. `picker:empty()` is the finder count, so filtering the list down
+  -- to nothing and pressing <Esc> does not trigger the fallback.
   nnoremap("gi", function()
-    Snacks.picker.lsp_implementations()
-  end, { desc = "LSP: [G]oto [I]mplementation", buffer = buffer_number })
+    Snacks.picker.lsp_implementations({
+      on_close = function(picker)
+        if picker:empty() then
+          vim.schedule(vim.lsp.buf.definition)
+        end
+      end,
+    })
+  end, { desc = "LSP: [G]oto [I]mplementation (falls back to definition)", buffer = buffer_number })
 
   nnoremap("<leader>bs", function()
     Snacks.picker.lsp_symbols()
@@ -112,41 +125,35 @@ nnoremap("<leader>f", function()
   })
 end, { desc = "Format file or range (in visual mode)" })
 
--- Goto next diagnostic of any severity
-nnoremap("]d", function()
-  vim.diagnostic.goto_next({})
-  vim.api.nvim_feedkeys("zz", "n", false)
-end)
+-- Diagnostic jumps. `vim.diagnostic.goto_next()` / `goto_prev()` are deprecated
+-- (slated for removal in 0.13) in favour of `vim.diagnostic.jump()`, which takes
+-- a signed `count` instead of a direction. The old helpers defaulted to
+-- `float = true`; `jump()` does not, so `on_jump` restores the popup. `on_jump`
+-- only fires when a diagnostic was actually found, so `zz` no longer recenters
+-- on a jump that went nowhere.
+---@param count integer positive jumps forward, negative backward
+---@param severity? vim.diagnostic.Severity
+local function diagnostic_jump(count, severity)
+  return function()
+    vim.diagnostic.jump({
+      count = count,
+      severity = severity,
+      on_jump = function(_, bufnr)
+        vim.cmd("normal! zz")
+        vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+      end,
+    })
+  end
+end
 
--- Goto previous diagnostic of any severity
-nnoremap("[d", function()
-  vim.diagnostic.goto_prev({})
-  vim.api.nvim_feedkeys("zz", "n", false)
-end)
+nnoremap("]d", diagnostic_jump(1), { desc = "Next diagnostic" })
+nnoremap("[d", diagnostic_jump(-1), { desc = "Previous diagnostic" })
 
--- Goto next error diagnostic
-nnoremap("]e", function()
-  vim.diagnostic.goto_next({ severity = vim.diagnostic.severity.ERROR })
-  vim.api.nvim_feedkeys("zz", "n", false)
-end)
+nnoremap("]e", diagnostic_jump(1, vim.diagnostic.severity.ERROR), { desc = "Next error diagnostic" })
+nnoremap("[e", diagnostic_jump(-1, vim.diagnostic.severity.ERROR), { desc = "Previous error diagnostic" })
 
--- Goto previous error diagnostic
-nnoremap("[e", function()
-  vim.diagnostic.goto_prev({ severity = vim.diagnostic.severity.ERROR })
-  vim.api.nvim_feedkeys("zz", "n", false)
-end)
-
--- Goto next warning diagnostic
-nnoremap("]w", function()
-  vim.diagnostic.goto_next({ severity = vim.diagnostic.severity.WARN })
-  vim.api.nvim_feedkeys("zz", "n", false)
-end)
-
--- Goto previous warning diagnostic
-nnoremap("[w", function()
-  vim.diagnostic.goto_prev({ severity = vim.diagnostic.severity.WARN })
-  vim.api.nvim_feedkeys("zz", "n", false)
-end)
+nnoremap("]w", diagnostic_jump(1, vim.diagnostic.severity.WARN), { desc = "Next warning diagnostic" })
+nnoremap("[w", diagnostic_jump(-1, vim.diagnostic.severity.WARN), { desc = "Previous warning diagnostic" })
 
 -- Open the diagnostic under the cursor in a float window
 nnoremap("<leader>d", function()

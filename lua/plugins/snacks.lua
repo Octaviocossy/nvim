@@ -34,6 +34,11 @@ return {
 					explorer = {
 						-- show the file explorer on the right
 						layout = { layout = { position = "right", width = 65 } },
+						-- close the explorer when opening a file (confirm/`l`/`<CR>`
+						-- on a file calls `picker.actions.jump`, which closes the
+						-- picker when `jump.close` is set). Directories still just
+						-- expand/collapse, so the tree stays open while browsing.
+						jump = { close = true },
 						-- show dotfiles and gitignored files by default (toggle with `H` / `I`)
 						hidden = true,
 						ignored = true,
