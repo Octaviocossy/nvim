@@ -1,31 +1,42 @@
 return {
   {
-    "catppuccin/nvim",
-    name = "catppuccin",
+    "projekt0n/github-nvim-theme",
+    name = "github-theme",
+    lazy = false,
     priority = 1000,
     config = function()
-      require("catppuccin").setup({
-        -- `colorscheme catppuccin` (no flavour suffix) resolves the flavour
-        -- from `vim.o.background`, which is what the OS follower below drives.
-        background = { light = "latte", dark = "mocha" },
-        -- Transparent editor background. Floats (completion, pickers, hover)
-        -- intentionally keep catppuccin's background so they stay readable,
-        -- so we do this by hand instead of `transparent_background = true`.
-        custom_highlights = {
-          Normal = { bg = "NONE" },
-          NormalNC = { bg = "NONE" },
-          SignColumn = { bg = "NONE" },
-          EndOfBuffer = { bg = "NONE" },
-          Folded = { bg = "NONE" },
+      require("github-theme").setup({
+        options = {
+          -- Floats (completion, pickers, hover) keep a darkened background so
+          -- they stay readable against the transparent editor background below.
+          darken = { floats = true },
+          -- `module_default = true` (the default) turns on the highlight groups
+          -- for every plugin the theme supports — blink.cmp, gitsigns, navic,
+          -- trouble, lualine, bufferline — so there is no list to keep here.
         },
-        -- `auto_integrations` is on by default: it detects the installed
-        -- plugins (blink.cmp, snacks, gitsigns, navic, trouble, mason) and
-        -- enables their highlight groups, so there is no list to keep here.
+        -- Transparent editor background. Done by hand rather than with
+        -- `options.transparent = true`, which would also strip the floats.
+        -- `all` applies to every github_* variant.
+        groups = {
+          all = {
+            Normal = { bg = "NONE" },
+            NormalNC = { bg = "NONE" },
+            SignColumn = { bg = "NONE" },
+            EndOfBuffer = { bg = "NONE" },
+            Folded = { bg = "NONE" },
+          },
+        },
       })
 
-      -- Follow the macOS system appearance: keep `vim.o.background` in sync
-      -- with the OS and reload. lualine (`theme = "auto"`) follows via
-      -- ColorScheme.
+      -- Follow the macOS system appearance. Unlike catppuccin, github-theme
+      -- does not resolve a variant from `vim.o.background`, so the background
+      -- is baked into the colorscheme name and we pick it explicitly.
+      -- lualine (`theme = "auto"`) follows via ColorScheme.
+      local themes = {
+        dark = "github_dark_high_contrast",
+        light = "github_light_high_contrast",
+      }
+
       local current
 
       local function apply(bg)
@@ -34,7 +45,7 @@ return {
         end
         current = bg
         vim.o.background = bg
-        vim.cmd("colorscheme catppuccin")
+        vim.cmd.colorscheme(themes[bg])
       end
 
       -- `AppleInterfaceStyle` is "Dark" in dark mode and absent in light mode.
