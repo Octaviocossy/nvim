@@ -25,12 +25,39 @@ return {
 				enabled = true,
 				ui_select = true, -- route vim.ui.select through the picker
 				sources = {
+					-- Include dotfiles (.claude/, .agents/, .github/, ...) in the
+					-- file finder and live grep. `.git/` is still excluded by the
+					-- finder itself, and gitignored files stay hidden (node_modules
+					-- & friends) — toggle either per-picker with `<A-i>` / `<A-h>`.
+					files = { hidden = true },
+					grep = { hidden = true },
 					explorer = {
 						-- show the file explorer on the right
 						layout = { layout = { position = "right", width = 65 } },
-						-- show dotfiles and gitignored files by default (toggle with `.` / `i`)
+						-- show dotfiles and gitignored files by default (toggle with `H` / `I`)
 						hidden = true,
 						ignored = true,
+						-- Transparent background. The explorer is a float, so its
+						-- background comes from `NormalFloat` (darkened by
+						-- github-theme's `darken.floats`) via SnacksPickerList /
+						-- SnacksPickerInput. Point those at `Normal` instead, which
+						-- the colorscheme sets to bg=NONE.
+						--
+						-- This has to run in `on_show` rather than `win.list.wo`:
+						-- `Snacks.win.resolve` merges the picker's own hardcoded
+						-- `wo.winhighlight` *over* the source config, so setting it
+						-- here in opts is silently discarded. Doing it per-window
+						-- also keeps it scoped to the explorer — the other pickers
+						-- keep their readable darkened float background.
+						on_show = function(picker)
+							for _, win in ipairs({ picker.input.win, picker.list.win }) do
+								local w = win and win.win
+								if w and vim.api.nvim_win_is_valid(w) then
+									vim.wo[w].winhighlight =
+										vim.wo[w].winhighlight:gsub("NormalFloat:[%w_]+", "NormalFloat:Normal")
+								end
+							end
+						end,
 					},
 				},
 			},
