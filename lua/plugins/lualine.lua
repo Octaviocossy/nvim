@@ -24,6 +24,7 @@ return {
           ignore_focus = {},
           always_divide_middle = true,
           globalstatus = false,
+          always_show_tabline = false, -- only with two or more tabs
           refresh = {
             statusline = 1000,
             tabline = 1000,
@@ -57,7 +58,17 @@ return {
           lualine_y = {},
           lualine_z = {},
         },
-        tabline = {},
+        tabline = {
+          lualine_a = {
+            {
+              "tabs",
+              mode = 2, -- number and name
+              max_length = function()
+                return vim.o.columns
+              end,
+            },
+          },
+        },
         winbar = {},
         inactive_winbar = {},
         extensions = {},

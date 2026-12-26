@@ -1,7 +1,7 @@
 return {
 	{
 		"nvim-treesitter/nvim-treesitter",
-		-- The actively-maintained rewrite, targeting Neovim 0.11+.
+		-- The actively-maintained rewrite, targeting Neovim 0.12+.
 		-- (The old `master` branch is archived and errors on 0.12.)
 		branch = "main",
 		lazy = false, -- main does not support lazy-loading

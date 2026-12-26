@@ -18,8 +18,8 @@ nnoremap("<leader>lr", "<cmd>lsp restart<cr>", { desc = "Restart LSP" })
 -- Save with leader key
 nnoremap("<leader>w", "<cmd>w<cr>", { silent = false })
 
--- Quit with leader key
-nnoremap("<leader>q", "<cmd>q!<cr>", { silent = false })
+-- Quit with leader key (asks first if there are unsaved changes)
+nnoremap("<leader>q", "<cmd>confirm q<cr>", { silent = false })
 
 -- File explorer (snacks)
 nnoremap("<leader>e", function()
@@ -89,15 +89,15 @@ M.map_lsp_keybinds = function(buffer_number)
   nnoremap("td", vim.lsp.buf.type_definition, { desc = "LSP: [T]ype [D]efinition", buffer = buffer_number })
 end
 
--- Spectre
+-- Search & replace (grug-far)
 -- Open for global find/replace
 nnoremap("<leader>S", function()
-  require("spectre").toggle()
-end)
+  require("grug-far").toggle_instance({ instanceName = "far" })
+end, { desc = "Search & replace" })
 
 -- Open for global find/replace for the word under the cursor in normal mode
 nnoremap("<leader>sw", function()
-  require("spectre").open_visual({ select_word = true })
+  require("grug-far").open({ prefills = { search = vim.fn.expand("<cword>") } })
 end, { desc = "Search current word" })
 
 -- Split windows
@@ -185,7 +185,7 @@ nnoremap("<leader>gs", function()
   Snacks.picker.git_status()
 end, { desc = "Git status" })
 
--- Bufferline
+-- Tabs
 nnoremap("te", ":tabnew<cr>")
 nnoremap("tc", ":tabclose<cr>")
 nnoremap("tn", ":tabnext<cr>")
@@ -194,8 +194,8 @@ nnoremap("tp", ":tabprevious<cr>")
 -- Mapping `<Tab>` also captures `<C-i>` (jumplist forward) unless `<C-i>` is
 -- mapped first. See `:help CTRL-I`.
 nnoremap("<C-i>", "<C-i>")
-_nnoremap("<Tab>", ":BufferLineCycleNext<cr>")
-_nnoremap("<S-Tab>", ":BufferLineCyclePrev<cr>")
+_nnoremap("<Tab>", "<cmd>tabnext<cr>")
+_nnoremap("<S-Tab>", "<cmd>tabprevious<cr>")
 
 -- Turn off highlighted results
 nnoremap("<leader>no", "<cmd>noh<cr>")
