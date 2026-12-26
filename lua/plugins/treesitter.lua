@@ -1,7 +1,7 @@
 return {
 	{
 		"nvim-treesitter/nvim-treesitter",
-		-- The actively-maintained rewrite, targeting Neovim 0.11+.
+		-- The actively-maintained rewrite, targeting Neovim 0.12+.
 		-- (The old `master` branch is archived and errors on 0.12.)
 		branch = "main",
 		lazy = false, -- main does not support lazy-loading
@@ -21,12 +21,23 @@ return {
 				"vim",
 				"prisma",
 				"rust",
+				"bash",
+				"yaml",
+				"toml",
+				"diff",
+				"gitcommit",
 			})
 
 			-- Enable highlighting + indentation per buffer once a parser exists
 			vim.api.nvim_create_autocmd("FileType", {
 				callback = function(ev)
-					if pcall(vim.treesitter.start, ev.buf) then
+					if not pcall(vim.treesitter.start, ev.buf) then
+						return
+					end
+					-- Without an indents query (prisma, vim, c, ...) this indentexpr returns 0
+					-- for every line, so keep the built-in indentation there.
+					local lang = vim.treesitter.language.get_lang(ev.match)
+					if lang and vim.treesitter.query.get(lang, "indents") then
 						vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
 					end
 				end,

@@ -1,7 +1,7 @@
 -- Lazy install bootstrap snippet
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
   vim.fn.system({
     "git",
     "clone",
@@ -19,6 +19,7 @@ local lazy = require("lazy")
 lazy.setup({
   { import = "plugins" },
 }, {
+  rocks = { enabled = false }, -- no plugin here needs luarocks
   change_detection = {
     enabled = true,
     notify = false,

@@ -7,16 +7,19 @@ local M = {}
 nnoremap("<space>", "<nop>")
 
 -- Delete other buffers but the current one
-nnoremap("<leader>db", '<Esc>:%bdelete|edit #|normal`"<Return>', { desc = "Delete other buffers but the current one" })
+-- (not `<leader>db`: as a longer mapping it made `<leader>d` wait for `timeoutlen`)
+nnoremap("<leader>bo", function()
+  Snacks.bufdelete.other()
+end, { desc = "Delete other buffers but the current one" })
 
 -- Restart LSP
 nnoremap("<leader>lr", "<cmd>lsp restart<cr>", { desc = "Restart LSP" })
 
 -- Save with leader key
-nnoremap("<leader>w", "<cmd>w!<cr>", { silent = false })
+nnoremap("<leader>w", "<cmd>w<cr>", { silent = false })
 
--- Quit with leader key
-nnoremap("<leader>q", "<cmd>q!<cr>", { silent = false })
+-- Quit with leader key (asks first if there are unsaved changes)
+nnoremap("<leader>q", "<cmd>confirm q<cr>", { silent = false })
 
 -- File explorer (snacks)
 nnoremap("<leader>e", function()
@@ -42,9 +45,11 @@ M.map_lsp_keybinds = function(buffer_number)
   nnoremap("gd", vim.lsp.buf.definition, { desc = "LSP: [G]oto [D]efinition", buffer = buffer_number })
 
   -- Picker (snacks) LSP keybinds --
+  -- `nowait`: Neovim ships global grn/gra/grr/gri/grt/grx maps, so a plain `gr`
+  -- would sit out `timeoutlen` (1 s) before opening.
   nnoremap("gr", function()
     Snacks.picker.lsp_references()
-  end, { desc = "LSP: [G]oto [R]eferences", buffer = buffer_number })
+  end, { desc = "LSP: [G]oto [R]eferences", buffer = buffer_number, nowait = true })
 
   -- `textDocument/implementation` only has a real answer for interfaces /
   -- abstract members. On a concrete symbol, servers (ts_ls, lua_ls, ...) answer
@@ -84,15 +89,15 @@ M.map_lsp_keybinds = function(buffer_number)
   nnoremap("td", vim.lsp.buf.type_definition, { desc = "LSP: [T]ype [D]efinition", buffer = buffer_number })
 end
 
--- Spectre
+-- Search & replace (grug-far)
 -- Open for global find/replace
 nnoremap("<leader>S", function()
-  require("spectre").toggle()
-end)
+  require("grug-far").toggle_instance({ instanceName = "far" })
+end, { desc = "Search & replace" })
 
 -- Open for global find/replace for the word under the cursor in normal mode
 nnoremap("<leader>sw", function()
-  require("spectre").open_visual({ select_word = true })
+  require("grug-far").open({ prefills = { search = vim.fn.expand("<cword>") } })
 end, { desc = "Search current word" })
 
 -- Split windows
@@ -119,9 +124,9 @@ end, { desc = "Move to right panel" })
 -- Press leader f to format
 nnoremap("<leader>f", function()
   require("conform").format({
-    lsp_fallback = true,
+    lsp_format = "fallback",
     async = false,
-    timeout_ms = 1000,
+    timeout_ms = 3000,
   })
 end, { desc = "Format file or range (in visual mode)" })
 
@@ -163,21 +168,13 @@ nnoremap("<leader>d", function()
 end)
 
 -- Trouble diagnostics / lists
-nnoremap("<leader>td", function()
-  require("trouble").toggle({ mode = "diagnostics", filter = { buf = 0 } })
-end, { desc = "Toggle document diagnostics" })
+nnoremap("<leader>td", "<cmd>Trouble diagnostics toggle filter.buf=0<cr>", { desc = "Toggle document diagnostics" })
 
-nnoremap("<leader>tw", function()
-  require("trouble").toggle({ mode = "diagnostics" })
-end, { desc = "Toggle workspace diagnostics" })
+nnoremap("<leader>tw", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Toggle workspace diagnostics" })
 
-nnoremap("<leader>tq", function()
-  require("trouble").toggle({ mode = "qflist" })
-end, { desc = "Toggle quickfix list" })
+nnoremap("<leader>tq", "<cmd>Trouble qflist toggle<cr>", { desc = "Toggle quickfix list" })
 
-nnoremap("<leader>tl", function()
-  require("trouble").toggle({ mode = "loclist" })
-end, { desc = "Toggle location list" })
+nnoremap("<leader>tl", "<cmd>Trouble loclist toggle<cr>", { desc = "Toggle location list" })
 
 -- Folding (native treesitter foldexpr)
 nnoremap("zr", "zR", { desc = "Open all folds" })
@@ -188,14 +185,17 @@ nnoremap("<leader>gs", function()
   Snacks.picker.git_status()
 end, { desc = "Git status" })
 
--- Bufferline
+-- Tabs
 nnoremap("te", ":tabnew<cr>")
 nnoremap("tc", ":tabclose<cr>")
 nnoremap("tn", ":tabnext<cr>")
 nnoremap("tp", ":tabprevious<cr>")
 
-_nnoremap("<Tab>", ":BufferLineCycleNext<cr>")
-_nnoremap("<S-Tab>", ":BufferLineCyclePrev<cr>")
+-- Mapping `<Tab>` also captures `<C-i>` (jumplist forward) unless `<C-i>` is
+-- mapped first. See `:help CTRL-I`.
+nnoremap("<C-i>", "<C-i>")
+_nnoremap("<Tab>", "<cmd>tabnext<cr>")
+_nnoremap("<S-Tab>", "<cmd>tabprevious<cr>")
 
 -- Turn off highlighted results
 nnoremap("<leader>no", "<cmd>noh<cr>")
