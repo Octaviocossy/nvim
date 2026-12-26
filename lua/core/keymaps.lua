@@ -16,10 +16,10 @@ end, { desc = "Delete other buffers but the current one" })
 nnoremap("<leader>lr", "<cmd>lsp restart<cr>", { desc = "Restart LSP" })
 
 -- Save with leader key
-nnoremap("<leader>w", "<cmd>w<cr>", { silent = false })
+nnoremap("<leader>w", "<cmd>w<cr>", { silent = false, desc = "Save file" })
 
 -- Quit with leader key (asks first if there are unsaved changes)
-nnoremap("<leader>q", "<cmd>confirm q<cr>", { silent = false })
+nnoremap("<leader>q", "<cmd>confirm q<cr>", { silent = false, desc = "Quit window" })
 
 -- File explorer (snacks)
 nnoremap("<leader>e", function()
@@ -36,6 +36,9 @@ end, { desc = "[S]earch by [G]rep" })
 nnoremap("<leader>/", function()
   Snacks.picker.lines()
 end, { desc = "[/] Fuzzily search in current buffer]" })
+nnoremap("<leader>sk", function()
+  Snacks.picker.keymaps()
+end, { desc = "[S]earch [K]eymaps" })
 
 -- LSP
 M.map_lsp_keybinds = function(buffer_number)
@@ -101,8 +104,8 @@ nnoremap("<leader>sw", function()
 end, { desc = "Search current word" })
 
 -- Split windows
-nnoremap("<leader>h", "<cmd>split<cr><C-w>w")
-nnoremap("<leader>v", "<cmd>vsplit<cr><C-w>w")
+nnoremap("<leader>h", "<cmd>split<cr><C-w>w", { desc = "Split window horizontally" })
+nnoremap("<leader>v", "<cmd>vsplit<cr><C-w>w", { desc = "Split window vertically" })
 
 -- Move through the windows
 nnoremap("<C-h>", function()
@@ -165,7 +168,7 @@ nnoremap("<leader>d", function()
   vim.diagnostic.open_float({
     border = "rounded",
   })
-end)
+end, { desc = "Show diagnostic under cursor" })
 
 -- Trouble diagnostics / lists
 nnoremap("<leader>td", "<cmd>Trouble diagnostics toggle filter.buf=0<cr>", { desc = "Toggle document diagnostics" })
@@ -186,18 +189,18 @@ nnoremap("<leader>gs", function()
 end, { desc = "Git status" })
 
 -- Tabs
-nnoremap("te", ":tabnew<cr>")
-nnoremap("tc", ":tabclose<cr>")
-nnoremap("tn", ":tabnext<cr>")
-nnoremap("tp", ":tabprevious<cr>")
+nnoremap("te", ":tabnew<cr>", { desc = "New tab" })
+nnoremap("tc", ":tabclose<cr>", { desc = "Close tab" })
+nnoremap("tn", ":tabnext<cr>", { desc = "Next tab" })
+nnoremap("tp", ":tabprevious<cr>", { desc = "Previous tab" })
 
 -- Mapping `<Tab>` also captures `<C-i>` (jumplist forward) unless `<C-i>` is
 -- mapped first. See `:help CTRL-I`.
 nnoremap("<C-i>", "<C-i>")
-_nnoremap("<Tab>", "<cmd>tabnext<cr>")
-_nnoremap("<S-Tab>", "<cmd>tabprevious<cr>")
+_nnoremap("<Tab>", "<cmd>tabnext<cr>", { desc = "Next tab" })
+_nnoremap("<S-Tab>", "<cmd>tabprevious<cr>", { desc = "Previous tab" })
 
 -- Turn off highlighted results
-nnoremap("<leader>no", "<cmd>noh<cr>")
+nnoremap("<leader>no", "<cmd>noh<cr>", { desc = "Clear search highlight" })
 
 return M

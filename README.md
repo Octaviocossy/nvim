@@ -91,6 +91,7 @@ First launch installs the plugins (lazy.nvim) and tools (mason) — restart Neov
 | `<leader>e`  | Open file explorer                  |
 | `<leader>sf` | Find files                          |
 | `<leader>sg` | Live grep                           |
+| `<leader>sk` | Search keymaps                      |
 | `<leader>/`  | Fuzzy-find in current buffer        |
 | `<leader>S`  | Project-wide find & replace         |
 | `<leader>sw` | Find & replace word under cursor    |
