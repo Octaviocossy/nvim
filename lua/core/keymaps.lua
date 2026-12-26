@@ -6,11 +6,24 @@ local M = {}
 -- Disable Space bar since it'll be used as the leader key
 nnoremap("<space>", "<nop>")
 
--- Delete other buffers but the current one
+-- Reset to the current buffer alone: close the other tabs and splits, delete the
+-- other buffers (asks first if they have unsaved changes) and reload this one.
 -- (not `<leader>db`: as a longer mapping it made `<leader>d` wait for `timeoutlen`)
 nnoremap("<leader>bo", function()
+  -- In a float (e.g. the explorer) the current buffer is not the file, so every
+  -- file would be deleted.
+  if vim.api.nvim_win_get_config(0).relative ~= "" then
+    return
+  end
+
+  -- `Snacks.bufdelete` keeps the window layout, so tabs and splits go first
+  vim.cmd("silent tabonly | silent only")
   Snacks.bufdelete.other()
-end, { desc = "Delete other buffers but the current one" })
+
+  if not vim.bo.modified and vim.fn.filereadable(vim.api.nvim_buf_get_name(0)) == 1 then
+    vim.cmd("silent edit")
+  end
+end, { desc = "Reset to the current buffer alone" })
 
 -- Restart LSP
 nnoremap("<leader>lr", "<cmd>lsp restart<cr>", { desc = "Restart LSP" })

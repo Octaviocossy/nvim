@@ -82,7 +82,7 @@ First launch installs the plugins (lazy.nvim) and tools (mason) — restart Neov
 | `<leader>f`               | Format buffer                        |
 | `<leader>no`              | Clear search highlight               |
 | `<leader>lr`              | Restart LSP                          |
-| `<leader>bo`              | Delete all buffers except current    |
+| `<leader>bo`              | Keep only this buffer, and reload it |
 
 ### Files & search
 
