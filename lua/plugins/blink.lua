@@ -2,7 +2,7 @@ return {
 	-- Completion engine (replaces nvim-cmp + cmp sources + LuaSnip + lspkind)
 	{
 		"saghen/blink.cmp",
-		version = "*", -- use a release tag so the prebuilt fuzzy binary is downloaded
+		version = "1.*", -- release tag (prebuilt fuzzy binary); v2 has breaking changes
 		event = { "BufReadPost", "BufNewFile" },
 		dependencies = {
 			"rafamadriz/friendly-snippets",

@@ -4,7 +4,7 @@ return {
 		-- Load on FileType (not BufReadPost): lazy re-emits the FileType event after
 		-- loading, so vim.lsp.enable's autocmd attaches to the triggering buffer.
 		event = { "FileType" },
-		cmd = { "LspInfo", "LspInstall", "LspUninstall", "Mason" },
+		cmd = { "Mason" },
 		dependencies = {
 			-- Install and manage LSP servers / tools
 			"mason-org/mason.nvim",
@@ -61,6 +61,8 @@ return {
 					},
 				},
 				cssls = {},
+				tailwindcss = {},
+				jsonls = {},
 				html = {},
 				prismals = {},
 				-- Lint + code actions for JS/TS/JSON/CSS. Auto-attaches only when
@@ -72,30 +74,13 @@ return {
 							runtime = { version = "LuaJIT" },
 							workspace = {
 								checkThirdParty = false,
-								-- Tells lua_ls where to find the Lua files loaded for your config
-								library = {
-									"${3rd}/luv/library",
-									unpack(vim.api.nvim_get_runtime_file("", true)),
-								},
 							},
 							telemetry = { enabled = false },
 						},
 					},
 				},
-				eslint = {
-					settings = {
-						codeActionOnSave = {
-							enable = true,
-							mode = "all",
-						},
-						format = { enable = true },
-						packageManager = "npm",
-					},
-				},
+				eslint = {},
 				ts_ls = {
-					settings = {
-						maxTsServerMemory = 12288,
-					},
 					handlers = {
 						-- Drop a handful of noisy/irrelevant diagnostics
 						["textDocument/publishDiagnostics"] = function(err, result, ctx)
@@ -118,41 +103,22 @@ return {
 			require("mason").setup({
 				ui = { border = "rounded" },
 			})
-			require("mason-lspconfig").setup({
-				ensure_installed = vim.tbl_keys(servers),
-				automatic_enable = false, -- enabled explicitly below
+			require("mason-lspconfig").setup({ automatic_enable = false }) -- enabled explicitly below
+			local installer = require("mason-tool-installer")
+			installer.setup({
+				-- Installs what is missing; update everything with `:MasonToolsUpdate`.
+				-- Updating on startup leaves broken packages if Neovim quits halfway.
+				auto_update = false,
+				-- Its own hook is on VimEnter, which has already fired when this loads
+				-- after opening Neovim without a file, so run the check below instead.
+				run_on_start = false,
+				ensure_installed = vim.list_extend(vim.tbl_keys(servers), { "prettier", "eslint_d", "stylua" }),
 			})
-			require("mason-tool-installer").setup({
-				auto_update = true,
-				run_on_start = true,
-				start_delay = 3000,
-				debounce_hours = 12,
-				ensure_installed = {
-					"prettier",
-					"eslint_d",
-					"stylua",
-					"black",
-					"isort",
-					"rustfmt",
-					"goimports",
-				},
-			})
+			vim.defer_fn(function()
+				installer.check_install()
+			end, 3000)
 
 			vim.lsp.enable(vim.tbl_keys(servers))
-
-			-- Backup: if a normal buffer is already open when lspconfig loads, re-emit
-			-- FileType (deferred, clean context) so its server attaches without a reload.
-			vim.schedule(function()
-				for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-					if
-						vim.api.nvim_buf_is_loaded(buf)
-						and vim.bo[buf].buftype == ""
-						and vim.bo[buf].filetype ~= ""
-					then
-						vim.api.nvim_exec_autocmds("FileType", { buffer = buf, modeline = false })
-					end
-				end
-			end)
 
 			-- Diagnostics UI
 			vim.diagnostic.config({
@@ -188,7 +154,7 @@ return {
 		event = { "BufWritePre" },
 		cmd = { "ConformInfo" },
 		config = function()
-			local biome_files = { "biome.json", "biome.jsonc" }
+			local biome_files = { "biome.json", "biome.jsonc", ".biome.json", ".biome.jsonc" }
 			local eslint_files = {
 				".eslintrc.js",
 				".eslintrc.cjs",
@@ -198,6 +164,9 @@ return {
 				"eslint.config.js",
 				"eslint.config.mjs",
 				"eslint.config.cjs",
+				"eslint.config.ts",
+				"eslint.config.mts",
+				"eslint.config.cts",
 			}
 
 			local function root_has(bufnr, files)
@@ -243,10 +212,9 @@ return {
 					graphql = { "prettier" },
 					handlebars = { "prettier" },
 					lua = { "stylua" },
-					python = { "isort", "black" },
 					rust = { "rustfmt" },
-					go = { "goimports", "gofmt" },
 				},
+				format_on_save = { timeout_ms = 3000, lsp_format = "fallback" },
 			})
 		end,
 	},
