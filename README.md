@@ -40,7 +40,7 @@ First launch installs the plugins (lazy.nvim) and tools (mason) — restart Neov
 
 **UI & quality-of-life**
 
-- [ayu](https://github.com/Shatur/neovim-ayu) — color scheme (dark/mirage/light).
+- [gruvbox](https://github.com/ellisonleao/gruvbox.nvim) — color scheme (dark/light, follows the macOS appearance).
 - [lualine](https://github.com/nvim-lualine/lualine.nvim) — statusline.
 - [bufferline](https://github.com/akinsho/bufferline.nvim) — tab / buffer line.
 - [navic](https://github.com/SmiteshP/nvim-navic) — code-context breadcrumbs in the statusline.

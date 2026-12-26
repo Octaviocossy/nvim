@@ -43,23 +43,30 @@ return {
 						hidden = true,
 						ignored = true,
 						-- Transparent background. The explorer is a float, so its
-						-- background comes from `NormalFloat` (darkened by
-						-- github-theme's `darken.floats`) via SnacksPickerList /
-						-- SnacksPickerInput. Point those at `Normal` instead, which
-						-- the colorscheme sets to bg=NONE.
+						-- background comes from `NormalFloat` (opaque in gruvbox) via
+						-- SnacksPickerList / SnacksPickerInput. Point those at
+						-- `Normal` instead, which color_scheme.lua sets to bg=NONE.
 						--
 						-- This has to run in `on_show` rather than `win.list.wo`:
 						-- `Snacks.win.resolve` merges the picker's own hardcoded
 						-- `wo.winhighlight` *over* the source config, so setting it
 						-- here in opts is silently discarded. Doing it per-window
 						-- also keeps it scoped to the explorer — the other pickers
-						-- keep their readable darkened float background.
+						-- keep their readable opaque float background.
+						--
+						-- The layout rebuilds each window's options from its own
+						-- `win_opts` copy on every resize, so patch that copy as
+						-- well or the opaque background comes back.
 						on_show = function(picker)
-							for _, win in ipairs({ picker.input.win, picker.list.win }) do
-								local w = win and win.win
-								if w and vim.api.nvim_win_is_valid(w) then
-									vim.wo[w].winhighlight =
-										vim.wo[w].winhighlight:gsub("NormalFloat:[%w_]+", "NormalFloat:Normal")
+							for name, win in pairs({ input = picker.input.win, list = picker.list.win }) do
+								if win:win_valid() then
+									local winhl = Snacks.util.winhl(vim.wo[win.win].winhighlight, {
+										NormalFloat = "Normal",
+										FloatBorder = "Normal",
+										FloatTitle = "Normal",
+									})
+									picker.layout.win_opts[name].wo.winhighlight = winhl
+									Snacks.util.wo(win.win, { winhighlight = winhl })
 								end
 							end
 						end,
