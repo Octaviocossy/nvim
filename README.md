@@ -1,16 +1,16 @@
 # Neovim
 
-A minimal, modern Neovim configuration for **Neovim ≥ 0.11** — native LSP, Treesitter,
+A minimal, modern Neovim configuration for **Neovim ≥ 0.12** — native LSP, Treesitter,
 and a small set of well-integrated plugins managed by
-[lazy.nvim](https://github.com/folke/lazy.nvim). Developed on 0.12.
+[lazy.nvim](https://github.com/folke/lazy.nvim).
 
 ## Requirements
 
 | Tool              | Install                          | Used for                          |
 | ----------------- | -------------------------------- | --------------------------------- |
-| Neovim ≥ 0.11     | `brew install neovim`            | native LSP, folding, commenting   |
+| Neovim ≥ 0.12     | `brew install neovim`            | native LSP, folding, commenting   |
 | ripgrep           | `brew install ripgrep`           | live grep in the picker           |
-| tree-sitter CLI   | `npm install -g tree-sitter-cli` | building Treesitter parsers       |
+| tree-sitter CLI   | `brew install tree-sitter-cli`   | building Treesitter parsers       |
 | C compiler        | `xcode-select --install`         | compiling parsers                 |
 | fd                | `brew install fd`                | file finding in explorer & picker |
 | ImageMagick       | `brew install imagemagick`       | inline image rendering (snacks.image) |
@@ -18,9 +18,9 @@ and a small set of well-integrated plugins managed by
 > **WSL:** install a compiler with `sudo apt install build-essential`.
 
 LSP servers and formatters install automatically via
-[mason](https://github.com/mason-org/mason.nvim) on first launch (prettier, eslint_d,
-stylua, black, isort, rustfmt, goimports, biome, …). JS/TS/JSON/CSS tooling is
-**project-aware**: when a `biome.json` is present, Biome handles formatting (conform) and
+[mason](https://github.com/mason-org/mason.nvim) on first launch; update them with
+`:MasonToolsUpdate`. (`rustfmt` comes with rustup.) Files are formatted on save, and
+JS/TS/JSON/CSS tooling is **project-aware**: when a `biome.json` is present, Biome handles formatting (conform) and
 linting/code-actions (its LSP); otherwise it falls back to ESLint/Prettier.
 
 > **Images:** snacks.image needs a terminal with the Kitty graphics protocol — Ghostty, kitty or WezTerm.
@@ -40,9 +40,8 @@ First launch installs the plugins (lazy.nvim) and tools (mason) — restart Neov
 
 **UI & quality-of-life**
 
-- [gruvbox](https://github.com/ellisonleao/gruvbox.nvim) — color scheme (dark/light, follows the macOS appearance).
-- [lualine](https://github.com/nvim-lualine/lualine.nvim) — statusline.
-- [bufferline](https://github.com/akinsho/bufferline.nvim) — tab / buffer line.
+- [gruvbox](https://github.com/ellisonleao/gruvbox.nvim) — color scheme (dark/light, follows the system appearance through the terminal).
+- [lualine](https://github.com/nvim-lualine/lualine.nvim) — statusline and tab line.
 - [navic](https://github.com/SmiteshP/nvim-navic) — code-context breadcrumbs in the statusline.
 - [snacks.nvim](https://github.com/folke/snacks.nvim) — picker (find/grep/LSP), file explorer, image rendering, indent guides, input, notifier (LSP progress), word highlight, bigfile.
 
@@ -51,11 +50,12 @@ First launch installs the plugins (lazy.nvim) and tools (mason) — restart Neov
 - [treesitter](https://github.com/nvim-treesitter/nvim-treesitter) — parsing, highlighting, indentation, textobjects.
 - [nvim-autopairs](https://github.com/windwp/nvim-autopairs) — auto-close pairs.
 - [nvim-ts-autotag](https://github.com/windwp/nvim-ts-autotag) — auto-close / rename HTML & JSX tags.
-- [spectre](https://github.com/nvim-pack/nvim-spectre) — project-wide find & replace.
+- [grug-far](https://github.com/MagicDuck/grug-far.nvim) — project-wide find & replace.
 
 **LSP, completion & formatting**
 
 - [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig) — server configs for the native `vim.lsp` client.
+- [lazydev](https://github.com/folke/lazydev.nvim) — Neovim API types for the Lua server when editing this config.
 - [mason](https://github.com/mason-org/mason.nvim) — installs LSP servers, formatters and linters.
 - [blink.cmp](https://github.com/saghen/blink.cmp) — completion: fuzzy matching, snippets, signature help, icons.
 - [friendly-snippets](https://github.com/rafamadriz/friendly-snippets) — snippet collection for blink.
@@ -78,11 +78,11 @@ First launch installs the plugins (lazy.nvim) and tools (mason) — restart Neov
 
 | Key                       | Action                               |
 | ------------------------- | ------------------------------------ |
-| `<leader>w` / `<leader>q` | Save / quit                          |
+| `<leader>w` / `<leader>q` | Save / quit (asks if unsaved)        |
 | `<leader>f`               | Format buffer                        |
 | `<leader>no`              | Clear search highlight               |
-| `lr`                      | Restart LSP                          |
-| `db`                      | Delete all buffers except current    |
+| `<leader>lr`              | Restart LSP                          |
+| `<leader>bo`              | Delete all buffers except current    |
 
 ### Files & search
 
@@ -134,7 +134,7 @@ First launch installs the plugins (lazy.nvim) and tools (mason) — restart Neov
 | `<C-h/j/k/l>`             | Move between splits / tmux panes  |
 | `te` / `tc`               | New / close tab                   |
 | `tn` / `tp`               | Next / previous tab               |
-| `<Tab>` / `<S-Tab>`       | Next / previous buffer            |
+| `<Tab>` / `<S-Tab>`       | Next / previous tab               |
 
 ### Editing
 
