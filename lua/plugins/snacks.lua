@@ -1,8 +1,51 @@
+-- The explorer lives in a split of its own. Returns that split if it is the only
+-- normal window in the tab (`closing` is a window about to go away).
+---@param closing? integer
+---@return integer?
+local function lone_sidebar(closing)
+	local sidebar
+	for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+		if win ~= closing and vim.api.nvim_win_get_config(win).relative == "" then
+			if not vim.w[win].snacks_layout then
+				return nil
+			end
+			sidebar = win
+		end
+	end
+	return sidebar
+end
+
 return {
 	{
 		"folke/snacks.nvim",
 		priority = 1000,
 		lazy = false,
+		init = function()
+			-- Closing the file while the explorer is open leaves the explorer as the
+			-- only window. The next file then opens in that split, or in a copy of it,
+			-- and takes its options: no line numbers, no sign column, opaque
+			-- background. Neovim remembers them per buffer, so the file stays broken
+			-- when reopened. Put an empty window next to the explorer instead.
+			vim.api.nvim_create_autocmd("WinClosed", {
+				group = vim.api.nvim_create_augroup("explorer_never_alone", { clear = true }),
+				callback = function(ev)
+					local sidebar = lone_sidebar(tonumber(ev.match))
+					if not sidebar then
+						return
+					end
+					local width = vim.api.nvim_win_get_width(sidebar)
+					vim.schedule(function()
+						-- Check again: the explorer may have closed too (`:only`, `:tabclose`)
+						if lone_sidebar() ~= sidebar then
+							return
+						end
+						local buf = vim.api.nvim_create_buf(true, false)
+						vim.api.nvim_open_win(buf, false, { split = "left", win = sidebar })
+						vim.api.nvim_win_set_width(sidebar, width)
+					end)
+				end,
+			})
+		end,
 		opts = {
 			-- Performance for very large files
 			bigfile = { enabled = true },
